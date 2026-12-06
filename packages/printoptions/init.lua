@@ -1,12 +1,12 @@
 --- Print options for professional printers.
 --
--- Requires: Inkscape and GraphicsMagick to be available on the host system.
+-- Requires: GraphicsMagick to be available on the host system and, for the legacy SVG path, Inkscape.
 --
 -- Reminders: GraphicsMagick also needs Ghostscript for PDF images
 -- (it delegates to it).
 --
 -- @license MIT
--- @copyright (c) 2022-2025 Omikhleia / Didier Willis
+-- @copyright (c) 2022-2026 Omikhleia / Didier Willis
 -- @module packages.printoptions
 
 --- Handle path and extension of a filename.
@@ -35,12 +35,13 @@ end
 -- @tparam string filename Input filename
 -- @tparam int widthInPx Target width in pixels
 -- @tparam int resolution Target resolution in DPI
--- @tparam int pageno Page number to extract (for PDF)
+-- @tparam[opt] int pageno Page number to extract (for PDF)
 -- @treturn string|nil Converted filename, or nil on failure
 local function imageResolutionConverter (filename, widthInPx, resolution, pageno)
   local basename, ext = handlePath(filename)
   local flatten = SILE.settings:get("printoptions.image.flatten")
   local grayscale = SILE.settings:get("printoptions.image.grayscale")
+  local antialiasing = SILE.settings:get("printoptions.antialiasing")
 
   local rescale = true
   local width, _, xres = SILE.outputter:getImageSize(filename, pageno or 1)
@@ -85,6 +86,9 @@ local function imageResolutionConverter (filename, widthInPx, resolution, pageno
   if grayscale then
     targetFilename = targetFilename .. "-gray"
   end
+  if antialiasing then
+    targetFilename = targetFilename .. "-antialias"
+  end
   targetFilename = targetFilename .. ext
 
   local sourceTime = pl.path.getmtime(filename)
@@ -103,10 +107,14 @@ local function imageResolutionConverter (filename, widthInPx, resolution, pageno
     "gm convert",
       source ,
       "-units PixelsPerInch",
+  }
+  if not antialiasing then
+    pl.tablex.insertvalues(command, {
       -- disable antialiasing (best effort)
       "+antialias",
       "-filter point",
-  }
+  })
+  end
   if rescale then
     pl.tablex.insertvalues(command, {
       -- resize
@@ -145,7 +153,7 @@ end
 --
 -- @tparam string filename Input filename
 -- @tparam int widthInPx Target width in pixels
--- @tparam int _ Target resolution in DPI (currently unused for technical reasons)
+-- @tparam[opt] int _ Target resolution in DPI (currently unused for technical reasons)
 -- @treturn string|nil Converted filename, or nil on failure
 local function svgRasterizer (filename, widthInPx, _)
   local basename, ext = handlePath(filename)
@@ -172,9 +180,9 @@ local function svgRasterizer (filename, widthInPx, _)
     "inkscape",
     filename,
     "-w ".. wpx, -- FIXME. I could not find a proper way to disable antialiasing
-                 -- So target twice the actual size, and the image conversion to
-                 -- resolution will also downsize without antialiasing.
-                 -- This is far from perfect, but minimizes the antialiasing a bit...
+                 -- So target twice the actual size.
+                 -- The subsequent image conversion will downsize without antialiasing.
+                 -- This is far from perfect, but it minimizes the antialiasing a bit...
     "-o",
     targetFilename,
   }, " ")
@@ -260,14 +268,42 @@ function package:_init (pkgoptions)
   -- We do this to enforce loading the \svg command now.
   -- so our version here can override it.
   self:loadPackage("svg")
+  -- Be clever and play fair with the "resille" project:
+  -- Feature detection for the svgx package and supporting outputter.
+  local hasSvgx = type(SILE.outputter.drawPDFFromMemory) == "function"
+  if hasSvgx then
+    self:loadPackage("svgx") -- Well, svg should already be overridden by svgx if available...
+  end
   self:registerCommand("svg", function (options, _)
+    if hasSvgx then
+      local userResolution = options.resolution and SU.cast("number", options.resolution)
+      local targResolution =
+         -- If user specified a resolution, use it.
+         userResolution
+         -- Otherwise, if vector rasterization is enabled, use the configured resolution.
+         or (SILE.settings:get("printoptions.vector.rasterize") and SILE.settings:get("printoptions.resolution"))
+      local mustRasterize = targResolution and targResolution > 0
+      local svgxOptions = pl.tablex.copy(options)
+      if mustRasterize then
+        svgxOptions.resolution = targResolution
+        svgxOptions.grayscale = SU.boolean(options.grayscale, SILE.settings:get("printoptions.image.grayscale"))
+        svgxOptions.flatten = SU.boolean(options.flatten, SILE.settings:get("printoptions.image.flatten"))
+        svgxOptions.antialiasing = SU.boolean(options.antialiasing, SILE.settings:get("printoptions.antialiasing"))
+      end
+      SILE.call("svgx", svgxOptions)
+      return
+    end
     local src = SU.required(options, "src", "filename")
     local filename = SILE.resolveFile(src) or SU.error("Couldn't find file "..src)
     local width = options.width and SU.cast("measurement", options.width):absolute() or nil
     local height = options.height and SU.cast("measurement", options.height):absolute() or nil
-    local density = options.density or 72
+    local density = options.density and SU.cast("number", options.density) or 72
     local svgfile = io.open(filename)
+    if not svgfile then
+      SU.error("Cannot open SVG file: " .. filename)
+    end
     local svgdata = svgfile:read("*all")
+    svgfile:close()
     drawSVG(filename, svgdata, width, height, density)
   end)
 
@@ -295,6 +331,13 @@ function package:declareSettings ()
     type = "integer or nil",
     default = nil,
     help = "If set, defines the target image resolution in DPI (dots per inch)"
+  })
+
+  SILE.settings:declare({
+    parameter = "printoptions.antialiasing",
+    type = "boolean",
+    default = false,
+    help = "When true, use antialiasing when resampling images or rasterizing SVGs."
   })
 
   SILE.settings:declare({
@@ -333,6 +376,9 @@ The \autodoc:setting{printoptions.resolution} setting, when set to an integer va
 It could be set to 300 or 600 for final offset print or, say, to 150 or lower for a low-resolution PDF for reviewers and proofreaders.
 Images are resampled to the target resolution (if they have a higher resolution).
 
+The \autodoc:setting{printoptions.antialiasing} setting defaults to false.
+When enabled, antialiasing is applied during image resampling and SVG rasterization.
+
 If the \autodoc:setting{printoptions.image.grayscale} setting is true (its default value), resampled images are also converted to grayscale.
 
 Under-resolved images are reported as warnings, if their resolution is below a threshold defined by the \autodoc:setting{printoptions.image.tolerance} (defaulting to 0.85, i.e. 85\% of the target resolution).
@@ -341,10 +387,11 @@ The \autodoc:setting{printoptions.vector.rasterize} setting defaults to true.
 If a target image resolution is defined and this setting is left enabled, then vector images are rasterized.
 It currently applies to SVG files, redefining the \autodoc:command[check=false]{\svg} command.
 
-Converted images are all placed in a \code{converted} folder besides the master file.
+Converted images are placed in a \code{converted} folder besides the master file.
 Be cautious not having images with the same base filename in different folders, to avoid conflicts!
 
-The package requires Inkscape, GraphicsMagick and Ghostscript to be available on your system.
+Image resampling requires GraphicsMagick and Ghostscript to be available on your system.
+SVG rasterization may require Inkscape, depending on your setup.
 As with anything that relies on invoking external programs on your host system, please be aware of potential security concerns.
 Be very cautious with the source of the elements you include in your documents!
 
