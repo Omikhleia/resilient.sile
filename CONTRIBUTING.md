@@ -43,3 +43,8 @@ This is especially important for larger changes or new features, as we want to e
 - Write clear and concise comments to explain complex code, and use LDoc-style comments for functions and classes.
 - Follow the existing code style and conventions in the project.
 - When modifying existing code, try to maintain the same style and structure as the surrounding code, and avoid introducing unnecessary changes.
+
+## AI Usage
+
+See [AI Usage Policy](AI_USAGE.md) for detailed guidelines on using AI tools when contributing to this project.
+
