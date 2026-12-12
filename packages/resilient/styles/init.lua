@@ -764,7 +764,7 @@ function package:registerCommands ()
     text = beforetext .. text .. aftertext
 
     -- If the kerning space is positive, it should correspond to the space inserted
-    -- after the number.
+    -- before the number.
     -- If negative, the text should be indented by that amount, with the
     -- number left-aligned in the available space.
     if beforekern and beforekern:tonumber() < 0 then
@@ -781,11 +781,17 @@ function package:registerCommands ()
       end
       local remainingSpace = hbox.width:tonumber() < 0 and -hbox.width or -beforekern:absolute() - hbox.width
 
-      -- We want at least the space of a figure digit between the number
-      -- and the text.
-      if remainingSpace:tonumber() - SILE.types.length("1nspc"):tonumber() <= 0 then
-        -- It's not the case, the number goes beyond the available space.
-        -- So add a fixed interword space after it.
+      -- We want at least the "after" kerning space between the formatted number and the text.
+      -- NOTE: Earlier versions used a 1nspc threshold for bad reasons ("so as to be safer and account
+      -- for a punctuation etc.")
+      -- The punctuation is supposed to be the "after text" and is thus already accounted for in the
+      -- measured box width. Justification, on the other hand, can cause the "after space" to be shrinked,
+      -- TL;DR: we just need to ensure our content and a minimally shrinked "after space" fit within
+      -- the available space.
+      local minAfterSpace = afterkern and (afterkern.length:tonumber() - afterkern.shrink:tonumber()) or 0
+      if remainingSpace:tonumber() - minAfterSpace <= 0 then
+        -- It's not the case, the content goes beyond the available space.
+        -- So add the appropriate kerning after the content.
         SILE.call("style:apply", { name = name }, { text })
         if afterkern then
           SILE.call("kern", { width = afterkern })

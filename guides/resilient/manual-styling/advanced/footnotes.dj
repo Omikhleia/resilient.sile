@@ -100,9 +100,8 @@ footnote-marker:
         kern: "-3.75nspc"
 ```
 
-Note that the implementation is clever enough: if the footnote mark cannot
-be contained in that space (minus an extra figure width, so as to be safer
-and account for a punctuation etc.), then the "after kern" value is
+Note that the implementation is clever enough: if the footnote mark cannot be
+contained in that space minus the "after kern" value, then the latter value is
 inserted, so that the text of the footnote flows naturally.
 
 Robert Bringhurst then declares: "Punctuation, apart from empty space, is not
