@@ -185,18 +185,6 @@ end
 function class:registerStyles ()
   base.registerStyles(self)
 
-  -- Front, main, back matter
-  local divisionFolio = {
-    frontmatter = "roman",
-  }
-  for _, name in ipairs(DIVISIONNAME) do
-    self:registerStyle("folio-" .. name, {}, {
-      numbering = {
-        display = divisionFolio[name] or "arabic"
-      }
-    })
-  end
-
   -- Sectioning styles
   self:registerStyle("sectioning-base", {}, {
     paragraph = { before = { indent = false },
@@ -350,6 +338,18 @@ function class:registerStyles ()
                   before = { indent = false } }
   })
 
+  -- Folio numbering style for front, main, back matter
+  local divisionFolio = {
+    frontmatter = "roman",
+  }
+  for _, name in ipairs(DIVISIONNAME) do
+    self:registerStyle("folio-" .. name, {}, {
+      numbering = {
+        display = divisionFolio[name] or "arabic"
+      }
+    })
+  end
+
   -- header styles
   self:registerStyle("header-base", {}, {
     font = { size = "0.9em" },
@@ -361,132 +361,6 @@ function class:registerStyles ()
   self:registerStyle("header-odd", { inherit = "header-base" }, {
     font = { style = "italic" },
     paragraph = { align = "right" }
-  })
-
-  -- captioned elements
-  self:registerStyle("figure", {}, {
-    paragraph = { before = { skip = "smallskip", indent = false },
-                  align = "center",
-                  after = { vbreak = false } },
-  })
-  self:registerStyle("figure-caption", {}, {
-    font = { size = "0.95em" },
-    paragraph = { before = { skip = "medskip", indent = false, vbreak = false },
-                  align = "center",
-                  after = { skip = "medskip" } },
-    sectioning = {  counter = { id = "figures", level = 1 },
-                    settings = {
-                      toclevel = 5,
-                      bookmark = false,
-                      goodbreak = false
-                    },
-                    numberstyle= {
-                      main ="figure-caption-main-number",
-                      reference ="figure-caption-ref-number"
-                    } },
-  })
-  self:registerStyle("figure-caption-legend", { inherit = "figure-caption" }, {
-    -- Caption when there's also a legend:
-    -- Kill the skip, but forbid the break, to keep the caption and legend together.
-    paragraph = { after = { skip = "0", vbreak = false } }
-  })
-  self:registerStyle("figure-legend", {}, {
-    font = { size = "0.95em" },
-    paragraph = { before = { indent = false, vbreak = false },
-                  align = "center",
-                  after = { skip = "medskip" } },
-  })
-  self:registerStyle("figure-caption-base-number", {}, {})
-  self:registerStyle("figure-caption-main-number", { inherit = "figure-caption-base-number" }, {
-    numbering = { before = { text = "Figure " },
-                  after = { text = ".", kern = "iwsp" } },
-    font = { features = "+smcp" },
-  })
-  self:registerStyle("figure-caption-ref-number", { inherit = "figure-caption-base-number" }, {
-    numbering = { before = { text = "fig. " } }
-  })
-
-  self:registerStyle("table", {}, {
-    paragraph = { align = "center",
-                  before = { indent = false },
-                  after = { vbreak = false } },
-  })
-  self:registerStyle("table-caption", {}, {
-    font = { size = "0.95em" },
-    paragraph = { before = { indent = false, vbreak = false },
-                  align = "center",
-                  after = { skip = "medskip" } },
-    sectioning = {  counter = { id = "table", level = 1 },
-                    settings = {
-                      toclevel = 6,
-                      bookmark = false,
-                      goodbreak = false
-                    },
-                    numberstyle= {
-                      main = "table-caption-main-number",
-                      reference = "table-caption-ref-number",
-                    } }
-  })
-  self:registerStyle("table-caption-legend", { inherit = "table-caption" }, {
-    -- Caption when there's also a legend:
-    -- Kill the skip, but forbid the break, to keep the caption and legend together.
-    paragraph = { after = { skip = "0", vbreak = false } }
-  })
-  self:registerStyle("table-legend", {}, {
-    font = { size = "0.95em" },
-    paragraph = { before = { indent = false, vbreak = false },
-                  align = "center",
-                  after = { skip = "medskip" } },
-  })
-  self:registerStyle("table-caption-base-number", {}, {})
-  self:registerStyle("table-caption-main-number", { inherit = "table-caption-base-number" }, {
-    numbering = { before = { text = "Table " },
-                  after = { text = ".", kern = "iwsp" } },
-    font = { features = "+smcp" },
-  })
-  self:registerStyle("table-caption-ref-number", { inherit = "table-caption-base-number" }, {
-    numbering = { before = { text = "table " } }
-  })
-
-  self:registerStyle("listing", {}, {
-    paragraph = { before = { skip = "smallskip", indent = false },
-                  after = { vbreak = false } },
-  })
-  self:registerStyle("listing-caption", {}, {
-    font = { size = "0.95em" },
-    paragraph = { before = { skip = "smallskip", indent = false, vbreak = false },
-                  align = "center",
-                  after = { skip = "medskip" } },
-    sectioning = {  counter = { id = "listings", level = 1 },
-                    settings = {
-                      toclevel = 7,
-                      bookmark = false,
-                      goodbreak = false
-                    },
-                    numberstyle= {
-                      main ="listing-caption-main-number",
-                      reference ="listing-caption-ref-number"
-                    } },
-  })
-  self:registerStyle("listing-caption-legend", { inherit = "listing-caption" }, {
-    -- Caption when there's also a legend:
-    -- Kill the skip, but forbid the break, to keep the caption and legend together.
-    paragraph = { after = { skip = "0", vbreak = false } }
-  })
-  self:registerStyle("listing-legend", {}, {
-    font = { size = "0.95em" },
-    paragraph = { before = { indent = false, vbreak = false },
-                  align = "center",
-                  after = { skip = "medskip" } },
-  })
-  self:registerStyle("listing-caption-base-number", {}, {})
-  self:registerStyle("listing-caption-main-number", { inherit = "listing-caption-base-number" }, {
-    numbering = { before = { text = "Listing " },
-                  after = { text = ".", kern = "iwsp" } },
-    font = { features = "+smcp" },
-  })
-  self:registerStyle("listing-caption-ref-number", { inherit = "listing-caption-base-number" }, {
-    numbering = { before = { text = "listing " } }
   })
 
 end
@@ -719,114 +593,6 @@ function class:registerCommands ()
     options.style = "sectioning-subsubsection"
     SILE.call("sectioning", options, content)
   end, "Begin a new subsubsection.")
-
-  -- Captioned elements
-  -- N.B. Despite the similar naming to LaTeX, these are not "floats"
-
-  self:registerCommand("captioned-figure", function (options, content)
-    if type(content) ~= "table" then SU.error("Expected a table content in figure environment") end
-    local caption = SU.ast.removeFromTree(content, "caption")
-    local legend = SU.ast.removeFromTree(content, "legend")
-
-    SILE.call("style:apply:paragraph", { name = "figure" }, content)
-    if caption and legend then
-      options.style = "figure-caption-legend"
-      SILE.call("sectioning", options, caption)
-      if legend then
-        SILE.call("style:apply:paragraph", { name = "figure-legend" }, legend)
-      end
-    elseif caption then
-      options.style = "figure-caption"
-      SILE.call("sectioning", options, caption)
-    else
-      -- It's bad to use the figure environment without caption, it's here for that.
-      -- So I am not even going to use styles here.
-      SILE.call("smallskip")
-    end
-  end, "Insert a captioned figure.")
-
-  self:registerCommand("captioned-table", function (options, content)
-    if type(content) ~= "table" then SU.error("Expected a table content in table environment") end
-    local caption = SU.ast.removeFromTree(content, "caption")
-    local legend = SU.ast.removeFromTree(content, "legend")
-
-    SILE.call("style:apply:paragraph", { name = "table" }, content)
-    if caption and legend then
-      options.style = "table-caption-legend"
-      SILE.call("sectioning", options, caption)
-      if legend then
-        SILE.call("style:apply:paragraph", { name = "table-legend" }, legend)
-      end
-    elseif caption then
-      options.style = "table-caption"
-      SILE.call("sectioning", options, caption)
-    else
-      -- It's bad to use the table environment without caption, it's here for that.
-      -- So I am not even going to use styles here.
-      SILE.call("smallskip")
-    end
-  end, "Insert a captioned table.")
-
-  self:registerCommand("captioned-listing", function (options, content)
-    if type(content) ~= "table" then SU.error("Expected a table content in listing environment") end
-    local caption = SU.ast.removeFromTree(content, "caption")
-    local legend = SU.ast.removeFromTree(content, "legend")
-
-    SILE.call("style:apply:paragraph", { name = "listing" }, content)
-    if caption and legend then
-      options.style = "listing-caption-legend"
-      SILE.call("sectioning", options, caption)
-      if legend then
-        SILE.call("style:apply:paragraph", { name = "listing-legend" }, legend)
-      end
-    elseif caption then
-      options.style = "listing-caption"
-      SILE.call("sectioning", options, caption)
-    else
-      -- It's bad to use the table environment without caption, it's here for that.
-      -- So I am not even going to use styles here.
-      SILE.call("smallskip")
-    end
-  end, "Insert a captioned table.")
-
-  self:registerCommand("table", function (options, content)
-    SILE.call("captioned-table", options, content)
-  end, "Alias to captioned-table.")
-
-  self:registerCommand("figure", function (options, content)
-    SILE.call("captioned-figure", options, content)
-  end, "Alias to captioned-figure.")
-
-  self:registerCommand("listing", function (options, content)
-    SILE.call("captioned-listing", options, content)
-  end, "Alias to captioned-listing.")
-
-  self:registerCommand("listoffigures", function (_, _)
-    local figSty = self.styles:resolveStyle("figure-caption")
-    local start = figSty.sectioning
-      and figSty.sectioning.settings and figSty.sectioning.settings.toclevel
-      or SU.error("Figure style does not specify a TOC level sectioning")
-
-    SILE.call("tableofcontents", { start = start, depth = 0 })
-  end, "Output the list of figures.")
-
-  self:registerCommand("listoftables", function (_, _)
-    local tabSty = self.styles:resolveStyle("table-caption")
-    local start = tabSty.sectioning
-      and tabSty.sectioning.settings and tabSty.sectioning.settings.toclevel
-      or SU.error("Table style does not specify a TOC level sectioning")
-
-    SILE.call("tableofcontents", { start = start, depth = 0 })
-  end, "Output the list of tables.")
-
-  self:registerCommand("listoflistings", function (_, _)
-    local lstSty = self.styles:resolveStyle("listing-caption")
-    local start = lstSty.sectioning
-      and lstSty.sectioning.settings and lstSty.sectioning.settings.toclevel
-      or SU.error("Listing style does not specify a TOC level sectioning")
-
-    SILE.call("tableofcontents", { start = start, depth = 0 })
-  end, "Output the list of listings.")
 
   -- Layouts
 
