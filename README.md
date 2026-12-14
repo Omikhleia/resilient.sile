@@ -43,20 +43,7 @@ For advanced users, developers and contributors, some technical documentation is
 
 ## Installation
 
-These packages require SILE v0.15.13.
-
-Installation relies on the **luarocks** package manager.
-See its installation instructions on the [LuaRocks](https://luarocks.org/) website.
-
-To install the latest version and all its dependencies (see below):
-
-```
-luarocks install resilient.sile
-```
-
-Refer to the SILE manual for more detailed 3rd-party package installation information and configuration options.
-
-For more detailed instructions and recommendations, see also the dedicated [README](./guides/README.md).
+Refer to the dedicated [README](./guides/README.md).
 
 ## See also
 

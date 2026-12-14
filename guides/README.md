@@ -2,28 +2,40 @@
 
 Our User Guide provides an overview of the pre-requisites and steps to set up the _re·sil·ient_ collection.
 
-However, it remains a bit vague on purpose, as you might not need all the features...
+However, it remains a bit vague and general on purpose, as you might not need all the features...
 
 Here, we will nevertheless cover the complete “full-fledged” setup, for the most demanding users.
 
-It is also what you will need if you want build the User Guide by yourself. It obviously requires a complete setup, to illustrate all the features of the collection.
+It is also what you will need if you want to build the User Guide by yourself. It obviously requires a complete setup, to illustrate all the features of the collection.
 
 ## Installation
 
-We will lead you through the steps to configure a `resilient`command alias, simplifying the use of the _re·sil·ient_ collection.
+We will guide you through the steps to configure a `resilient` command alias, simplifying the use of the _re·sil·ient_ collection.
 
 You have two options:
 
- - Either you install all the dependencies on your host system,
- - Or you use a Docker image that contains all the dependencies, if you prefer to be quickly bootstrapped without installing anything on your host system.
+ - (**Recommended**) Either you use a Docker image that contains all the dependencies, if you prefer to be quickly bootstrapped without installing anything on your host system.
+ - Or you install all the dependencies on your host system.
 
-### Option 1: Install on your host system
+### Option 1: Using a ready-to-go Docker image
+
+This option, of course, requires you to have Docker installed on your system.
+
+Then, you use a Dockerfile to build an image containing SILE, Luarocks, the _re·sil·ient_ collection, other tools used by some of the modules, and a curated set of good fonts, etc.
+
+We recommend using our [_Résille_](https://github.com/Omikhleia/resille) Docker-based distribution, which comes with pre-built images (and instructions on how to build your own image if needed), with all the bells and whistles.
+
+In addition to the standard manual setup, _Résille_ leverages SILE and extends it with additional components and tools.
+
+Once you have the image, you can create an alias to simplify the use of the _re·sil·ient_ collection.
+
+### Option 2: Install on your host system
 
 You need to have the following tools installed and configured on your system.
 
 You are on your own checking that you have the right versions of the dependencies and a proper working installation.
 
- - [**SILE**](https://github.com/sile-typesetter/sile)
+ - [**SILE**](https://github.com/sile-typesetter/sile) 0.15.13
 
    See installation instructions on the SILE website.
 
@@ -42,6 +54,8 @@ You are on your own checking that you have the right versions of the dependencie
    Some LuaRocks packages and lower-level dependencies need a C compiler to be installed on your system.
    Depending on how SILE was built for your system, this might be an additional requirement.
 
+   You may need to configure LuaRocks to use the appropriate Lua version, compatible with that used by SILE (if different from the system Lua).
+
  - The _re·sil·ient_ collection of classes & packages for SILE, a.k.a. [resilient.sile](https://github.com/Omikhleia/resilient.sile).
 
    ```bash
@@ -50,7 +64,9 @@ You are on your own checking that you have the right versions of the dependencie
 
    Be sure to upgrade to the latest version.
 
- - Several fonts: Libertinus, EB Garamond, Zallman Caps, Lato, Hack, Symbola.
+   Refer to the SILE manual for more detailed information on installing and configuring third-party packages.
+
+ - Several fonts: Libertinus, Garamontio, Zallman Caps, Lato, Hack, Symbola.
 
    That’s quite a lot, but these are very good fonts, freely available, so you should not have any problem finding them.
 
@@ -59,22 +75,6 @@ Once you have checked that you have all the above tools installed, you can creat
 ```bash
 alias resilient='sile -e "require('"'"'resilient.bootstrap'"'"')"'
 ```
-
-### Option 2: Using a ready-to-go Docker image
-
-This option, of course, requires you to have Docker installed on your system.
-
-Then, you use Docker file to build an image containing SILE, Luarocks, the _re·sil·ient_ collection, other tools used by some of the modules, and a curated set of good fonts, etc.
-
-We recommend checking our [Awesome SILE books](https://github.com/Omikhleia/awesome-sile-books) repository for instructions on how to build such an image, with all bells and whistles.
-
-Once the image is built, you can create an alias to simplify the use of the _re·sil·ient_ collection.
-
-```bash
-alias resilient='docker run -it --rm --volume "$(pwd):/data" --user "$(id -u):$(id -g)" silex -e "require('"'"'resilient.bootstrap'"'"')"'
-```
-
-Where `silex` is the name of the Docker image you built. Adjust the command if you used a different name for the image.
 
 ## Building the User Guides
 
@@ -87,6 +87,8 @@ resilient guides/resilient/resume-sample.sil
 ```
 
 It generates a 2-page PDF file named `guides/resilient/resume-sample.pdf`.
+
+Run the above command two times, to ensure that the cross-references are properly generated and paginated.
 
 Next, build the "The re·sil·ient collection of classes & packages for SILE" user guide itself.
 
