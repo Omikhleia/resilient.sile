@@ -80,6 +80,7 @@ build = {
     ["sile.packages.resilient.forms"]           = "packages/resilient/forms/init.lua",
     ["sile.packages.resilient.gradients"]       = "packages/resilient/gradients/init.lua",
     ["sile.packages.resilient.annotations"]     = "packages/resilient/annotations/init.lua",
+    ["sile.packages.resilient.layers"]          = "packages/resilient/layers/init.lua",
 
     ["sile.packages.resilient.invoice"]         = "packages/resilient/invoice/init.lua",
 

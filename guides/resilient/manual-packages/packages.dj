@@ -280,3 +280,9 @@ class writers.
 ``` =sile
 \package-documentation{resilient.annotations}
 ```
+
+## PDF layers
+
+``` =sile
+\package-documentation{resilient.layers}
+```
