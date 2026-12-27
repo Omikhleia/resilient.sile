@@ -14,9 +14,13 @@
 -- Markdown and Djot need to be able to support qualified language names, notably for smart quotes to work adequately.
 --
 -- @license MIT
--- @copyright (c) 2022, 2025 Omikhleia / Didier Willis
+-- @copyright (c) 2022, 2025, 2026 Omikhleia / Didier Willis
 -- @module resilient.patches.lang
 --
+if SILE.languageSupport.hasBCP47Support then
+  SU.debug("resilient.patches", "SILE (or Résille) already has BCP47 support")
+  return
+end
 SU.debug("resilient.patches", "Patching SILE language support for BCP47")
 
 ---- Utility function to match a language against a table of entries or a callback function.
