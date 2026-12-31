@@ -99,4 +99,17 @@ Modified subsets of the following Lua libraries are distributed alongside this c
  - [djot.lua](https://github.com/jgm/djot.lua), released under the MIT license, (c) 2022 John MacFarlane.
  - tinyyaml.lua, released under the MIT license, (c) 2017 peposso and others.
 
- ![logo](./logos/resilient-banner.png)
+### Non-affiliation disclaimer
+
+My GitHub profile and email have been scraped by third-party directories to create unauthorized profiles and/or send unsolicited outreach disguised as genuine praise.
+
+It is exhausting and disrespectful to see open-source developers treated as free lead-generation fuel for spammy AI startups.
+These include AI Lounge (Ryan Allis) and XERP (Ivan Novikov). I have zero affiliation with these platforms and never consented to having my identity or contributions used to inflate their reach or credibility.
+
+Scraped profiles are not community traction. Public contributions are not endorsements.
+
+An open-source licence grants permissions over my code, not ownership of my identity, endorsement of your company, or permission to manufacture a relationship with me.
+
+Respect developers. Respect licences. Respect consent.
+
+![logo](./logos/resilient-banner.png)
